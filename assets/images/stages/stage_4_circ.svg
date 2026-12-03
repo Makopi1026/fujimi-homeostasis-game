@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bgCream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff8ee"/>
+      <stop offset="50%" stop-color="#fdf4e8"/>
+      <stop offset="100%" stop-color="#eef5fc"/>
+    </linearGradient>
+    <linearGradient id="arteryFlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f79ca5"/>
+      <stop offset="100%" stop-color="#e56372"/>
+    </linearGradient>
+    <linearGradient id="veinFlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#88c2eb"/>
+      <stop offset="100%" stop-color="#4e8bc4"/>
+    </linearGradient>
+    <linearGradient id="lymphFlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a5e3c9"/>
+      <stop offset="100%" stop-color="#60b896"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bgCream)"/>
+  <!-- Watercolor Wash Blobs -->
+  <circle cx="180" cy="140" r="180" fill="#fde2e4" opacity="0.45"/>
+  <circle cx="780" cy="150" r="190" fill="#d9eefc" opacity="0.5"/>
+  <circle cx="480" cy="440" r="220" fill="#fae8d2" opacity="0.42"/>
+  <circle cx="720" cy="400" r="150" fill="#dcf6eb" opacity="0.42"/>
+
+  <!-- Pulmonary Loop (Top Arch) -->
+  <path d="M445 250 C410 110, 290 70, 480 68 C670 70, 550 110, 515 250" fill="none" stroke="url(#veinFlow)" stroke-width="24" stroke-linecap="round" opacity="0.55"/>
+  <path d="M480 68 C640 70, 560 120, 515 250" fill="none" stroke="url(#arteryFlow)" stroke-width="24" stroke-linecap="round" opacity="0.62"/>
+
+  <!-- Systemic Arterial Highway (Right & Lower) -->
+  <path d="M510 275 C670 250, 810 180, 820 310 C830 430, 680 482, 480 482" fill="none" stroke="url(#arteryFlow)" stroke-width="28" stroke-linecap="round" opacity="0.55"/>
+  <path d="M510 275 C620 275, 700 325, 680 390 C665 440, 580 450, 480 450" fill="none" stroke="url(#arteryFlow)" stroke-width="18" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Systemic Venous Highway (Left & Lower) -->
+  <path d="M480 482 C280 482, 130 430, 140 310 C150 180, 290 250, 450 275" fill="none" stroke="url(#veinFlow)" stroke-width="28" stroke-linecap="round" opacity="0.55"/>
+  <path d="M480 450 C380 450, 295 440, 280 390 C260 325, 340 275, 450 275" fill="none" stroke="url(#veinFlow)" stroke-width="18" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Hepatic Portal & Lymphatic Tributaries -->
+  <path d="M360 395 C325 365, 310 340, 318 308" fill="none" stroke="#9982c9" stroke-width="14" stroke-linecap="round" opacity="0.55"/>
+  <path d="M210 430 C190 360, 210 260, 290 190" fill="none" stroke="url(#lymphFlow)" stroke-width="12" stroke-dasharray="14,10" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Stylized Lungs (Top Center) -->
+  <g stroke="#7a5c47" stroke-width="3.5" opacity="0.72">
+    <path d="M472 52 C428 48, 392 80, 396 122 C400 154, 434 162, 466 150 Z" fill="#fbd1d5"/>
+    <path d="M488 52 C532 48, 568 80, 564 122 C560 154, 526 162, 494 150 Z" fill="#fbd1d5"/>
+  </g>
+
+  <!-- Stylized Heart Emblem (Center) -->
+  <g stroke="#7a5c47" stroke-width="4" opacity="0.78">
+    <path d="M480 326 C428 292, 412 248, 424 216 C434 190, 464 190, 480 212 C496 190, 526 190, 536 216 C548 248, 532 292, 480 326 Z" fill="#f7a8ae"/>
+    <line x1="480" y1="212" x2="480" y2="320" stroke="#fff7ee" stroke-width="4" opacity="0.7"/>
+  </g>
+
+  <!-- Stylized Liver (Left Mid) & Kidneys (Bottom Mid) -->
+  <path d="M262 320 C262 288, 318 282, 356 296 C378 304, 376 332, 352 346 C322 362, 266 352, 262 320 Z" fill="#e89a8d" stroke="#7a5c47" stroke-width="3.2" opacity="0.62"/>
+  <g fill="#f2a8b2" stroke="#7a5c47" stroke-width="3" opacity="0.65">
+    <ellipse cx="445" cy="412" rx="22" ry="30" transform="rotate(-14 445 412)"/>
+    <ellipse cx="515" cy="412" rx="22" ry="30" transform="rotate(14 515 412)"/>
+  </g>
+
+  <!-- Floating Watercolor Blood Cells & Oxygen Sparkles -->
+  <g opacity="0.65">
+    <ellipse cx="758" cy="240" rx="16" ry="11" transform="rotate(24 758 240)" fill="#e85a68" stroke="#7a5c47" stroke-width="2.5"/>
+    <ellipse cx="790" cy="365" rx="15" ry="10" transform="rotate(-22 790 365)" fill="#e85a68" stroke="#7a5c47" stroke-width="2.5"/>
+    <ellipse cx="640" cy="466" rx="16" ry="11" fill="#e85a68" stroke="#7a5c47" stroke-width="2.5"/>
+    <ellipse cx="182" cy="242" rx="16" ry="11" transform="rotate(-24 182 242)" fill="#5b97d1" stroke="#7a5c47" stroke-width="2.5"/>
+    <ellipse cx="176" cy="378" rx="15" ry="10" transform="rotate(22 176 378)" fill="#5b97d1" stroke="#7a5c47" stroke-width="2.5"/>
+    <ellipse cx="322" cy="468" rx="16" ry="11" fill="#5b97d1" stroke="#7a5c47" stroke-width="2.5"/>
+    <circle cx="628" cy="116" r="7" fill="#fffdf8" stroke="#77b7e0" stroke-width="2.5"/>
+    <circle cx="662" cy="144" r="5" fill="#fffdf8" stroke="#77b7e0" stroke-width="2"/>
+    <circle cx="318" cy="112" r="7" fill="#fffdf8" stroke="#f0959c" stroke-width="2.5"/>
+  </g>
+</svg>

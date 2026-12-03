@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="富士見ホメオスタシス実習">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#fcf7ee">
+  <title>富士見中高附属病院 看護実習 〜ホメオスタシスの不思議なしくみ〜</title>
+  <meta name="description" content="高校生物基礎「体内環境と恒常性（体液・血液凝固・血管と心臓・体液の循環・酸素解離曲線・腎臓・再吸収率計算）」を全7科バトル・血液循環レース・腎臓・仕分けの達人・血液凝固ピポパブロック・血管パトロール・ガチャで楽しくマスター！">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/images/fujijika_normal.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23c95550'/><path d='M32 16v32M16 32h32' stroke='%23fff' stroke-width='8' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <button class="topbar-brand" onclick="goLobby()" aria-label="病院ロビーへ戻る">
+        <span class="topbar-brand-badge">＋</span>
+        <span>
+          富士見中高附属病院<span class="brand-full"> 〜ホメオスタシス実習〜</span>
+        </span>
+      </button>
+      <div class="topbar-actions">
+        <span class="coin-pill" id="topCoinPill" title="ホメオスタシス・メダル（ガチャで使えます）">🪙 <span id="topCoinVal">200</span> HM</span>
+        <button class="btn btn-mint btn-sm" onclick="FujimiAvatar.openWardrobe()">🧑‍⚕️ アバター</button>
+        <button class="btn btn-amber btn-sm" onclick="openGachaModal()">🎰 ガチャ</button>
+        <button class="btn btn-cream btn-sm" onclick="openHandbook(1)">📖 要点</button>
+        <button class="btn btn-cream btn-sm" id="bgmToggleBtn" onclick="toggleBgm(event)">🎵 BGM</button>
+        <span class="vol-wrap" title="BGM音量">
+          <span>🎚</span>
+          <input id="bgmVolumeSlider" type="range" min="0" max="100" value="45" oninput="FujimiAudio.setVolume(this.value)" aria-label="BGM音量">
+        </span>
+        <button class="btn btn-cream btn-sm" id="soundToggleBtn" onclick="toggleSound()" title="効果音のON/OFFを切り替え">🔊 効果音</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="app"></main>
+  </div>
+
+  <!-- Pocket Handbook Modal (No.1 - No.7) -->
+  <div class="modal-backdrop" id="handbookModal" role="dialog" aria-modal="true" aria-label="ホメオスタシス・ポケットハンドブック">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title">📖 ホメオスタシス・ポケットハンドブック（No.1〜No.7）</h2>
+        <button class="btn btn-cream btn-sm" onclick="closeHandbook()">✕ とじる</button>
+      </div>
+      <div class="hb-tabs" id="hbTabs"></div>
+      <div id="hbContent"></div>
+    </div>
+  </div>
+
+  <!-- Gacha / Wardrobe / Dojo / Analytics / Log / Certificate Modal -->
+  <div class="modal-backdrop" id="customModal" role="dialog" aria-modal="true">
+    <div class="modal-panel" id="customModalBody"></div>
+  </div>
+
+  <!-- Modular Vanilla JS (Zero external CDNs — works on GitHub Pages HTTPS & local file://) -->
+  <script src="js/data-core.js"></script>
+  <script src="js/data-cards.js"></script>
+  <script src="js/card-art.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/labs.js"></script>
+  <script src="js/battle.js"></script>
+  <script src="js/patrol.js"></script>
+  <script src="js/circ-race.js"></script>
+  <script src="js/kidney-pro.js"></script>
+  <script src="js/coag-puzzle.js"></script>
+  <script src="js/gacha.js"></script>
+  <script src="js/dojo.js"></script>
+  <script src="js/clinic.js"></script>
+  <script src="js/hours.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

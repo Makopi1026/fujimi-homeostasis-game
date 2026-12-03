@@ -1,0 +1,20 @@
+{
+  "name": "富士見中高附属病院 看護実習 〜ホメオスタシスの不思議なしくみ〜",
+  "short_name": "富士見ホメオスタシス実習",
+  "description": "高校生物基礎「体内環境と恒常性（体液・血液凝固・血管と心臓・体液の循環・酸素解離曲線・腎臓）」を全7科バトル・4大ミニゲーム・ガチャで楽しくマスター！",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fcf7ee",
+  "theme_color": "#fcf7ee",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "assets/images/fujijika_normal.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
