@@ -3,7 +3,7 @@
 // - 専用 CACHE_NAME（同一オリジンの免疫ゲームキャッシュと完全分離！）
 // - iPad Safari / Chrome オフライン対応 & Safari MP3 Range (206) 安全通過
 // ============================================================================
-const CACHE_NAME = 'fujimi-homeostasis-v28-20261203';
+const CACHE_NAME = 'fujimi-homeostasis-v29-20261203';
 
 const CORE_ASSETS = [
   './',

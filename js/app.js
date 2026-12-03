@@ -409,7 +409,7 @@
     const profileLabel = profileReady
       ? ((state.internClass ? state.internClass + '・' : '') + state.internName)
       : '未登録（クリックして登録）';
-    const profilePillHtml = '<button type="button" class="profile-id-pill' + (profileReady ? '' : ' is-unset') + '" onclick="openProfileModal({ required: false })" title="学年・組・実習生名を変更">'
+    const profilePillHtml = '<button type="button" class="profile-id-pill' + (profileReady ? '' : ' is-unset') + '" onclick="openProfileModal({ required: false })" title="学年・組・ニックネームを変更">'
       + '🪪 ' + esc(profileLabel) + ' <span style="opacity:0.75;">✏️</span>'
       + '</button>';
     const avatarDisplayName = (state.internName && state.internName.trim()) ? state.internName.trim() : 'あなた';
@@ -604,7 +604,7 @@
     profileAfterSaveCb = typeof o.onSaved === 'function' ? o.onSaved : null;
 
     const grades = ['中1', '中2', '中3', '高1', '高2', '高3'];
-    const classes = ['1組', '2組', '3組', '4組', '5組', '6組', '7組', '8組', '9組', '10組', 'A組', 'B組', 'C組', 'D組', 'E組', 'F組'];
+    const classes = ['松組', '竹組', '梅組', '菊組', '桜組', '桃組'];
 
     const gradeOptions = '<option value="">選択</option>' + grades.map(function (g) {
       return '<option value="' + g + '"' + (state.internGrade === g ? ' selected' : '') + '>' + g + '</option>';
@@ -626,8 +626,8 @@
       + '<div class="profile-modal-speech">'
       + '<div style="font-size:11.5px;font-weight:900;color:#92400e;margin-bottom:2px;">🩺 ふじじか先生より</div>'
       + (isRequired
-        ? 'ようこそ富士見中高附属病院へ！実習を始める前に、<strong>何年何組</strong>と<strong>実習生名</strong>を実習生証に登録しようね！（あとからいつでも変更できるよ）'
-        : '実習生証の<strong>学年・組・出席番号・実習生名</strong>を変更できるよ！変更内容は修了証にも自動で反映されるよ。')
+        ? 'ようこそ富士見中高附属病院へ！実習を始める前に、<strong>学年・組</strong>と<strong>ニックネーム</strong>を実習生証に登録しようね！（あとからいつでも変更できるよ）'
+        : '実習生証の<strong>学年・組・出席番号・ニックネーム</strong>を変更できるよ！変更内容は修了証にも自動で反映されるよ。')
       + '</div>'
       + '</div>'
       + '<form id="profileRegForm" onsubmit="submitProfileForm(event)" novalidate>'
@@ -646,11 +646,11 @@
       + '<input id="profAttendNo" class="profile-input" type="text" inputmode="numeric" maxlength="4" placeholder="例：15" value="' + esc(state.internAttendNo || '') + '"/>'
       + '</div>'
       + '<div class="profile-field is-full">'
-      + '<label class="profile-label" for="profCharName">実習生名 <span class="profile-req-tag">必須</span></label>'
-      + '<input id="profCharName" class="profile-input" type="text" maxlength="20" placeholder="例：富士見 花子（ニックネーム可）" value="' + esc(state.internName || '') + '" required/>'
+      + '<label class="profile-label" for="profCharName">ニックネーム <span class="profile-req-tag">必須</span></label>'
+      + '<input id="profCharName" class="profile-input" type="text" maxlength="20" placeholder="例：ふじみ花子（ニックネーム）" value="' + esc(state.internName || '') + '" required/>'
       + '</div>'
       + '</div>'
-      + '<div class="profile-note">※ 登録した学年・組・実習生名は修了証と学習状況の記録に使われます。ロビーの「🪪 実習生証」からいつでも変更できます。</div>'
+      + '<div class="profile-note">※ 登録した学年・組・ニックネームは修了証と学習状況の記録に使われます。ロビーの「🪪 実習生証」からいつでも変更できます。</div>'
       + '<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">'
       + (!isRequired ? '<button type="button" class="btn btn-cream" onclick="closeCustomModal()">キャンセル</button>' : '')
       + '<button type="submit" class="btn btn-coral btn-lg">' + (isRequired ? '🪪 登録して実習を始める！ →' : '💾 プロフィールを保存する') + '</button>'
@@ -684,7 +684,7 @@
     const errs = [];
     if (!grade) errs.push('学年');
     if (!classNum) errs.push('組');
-    if (!charName) errs.push('実習生名');
+    if (!charName) errs.push('ニックネーム');
 
     if (errs.length > 0) {
       if (window.playTone) window.playTone('ng');
@@ -948,11 +948,11 @@
       + '<div class="cert-inputs-row">'
       + '<div class="cert-input-group">'
       + '<label for="internClassInput" style="font-size:12.5px;font-weight:900;color:var(--oak-dark);">クラス・番号（任意）：</label>'
-      + '<input id="internClassInput" class="text-input text-input-sm" type="text" maxlength="16" placeholder="例：1年2組 15番" value="' + esc(state.internClass || '') + '" oninput="updateInternClass(this.value)"/>'
+      + '<input id="internClassInput" class="text-input text-input-sm" type="text" maxlength="16" placeholder="例：高1 松組 15番" value="' + esc(state.internClass || '') + '" oninput="updateInternClass(this.value)"/>'
       + '</div>'
       + '<div class="cert-input-group">'
-      + '<label for="internNameInput" style="font-size:12.5px;font-weight:900;color:var(--oak-dark);">実習生のおなまえ：</label>'
-      + '<input id="internNameInput" class="text-input text-input-sm" type="text" maxlength="20" placeholder="例：富士見 花子" value="' + esc(state.internName || '') + '" oninput="updateInternName(this.value)"/>'
+      + '<label for="internNameInput" style="font-size:12.5px;font-weight:900;color:var(--oak-dark);">ニックネーム：</label>'
+      + '<input id="internNameInput" class="text-input text-input-sm" type="text" maxlength="20" placeholder="例：ふじみ花子" value="' + esc(state.internName || '') + '" oninput="updateInternName(this.value)"/>'
       + '</div>'
       + '</div>'
       + '<div class="cert-frame" id="certPrintArea">'
@@ -1003,7 +1003,7 @@
         : '')
       + '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
-      + '<button class="btn btn-cream btn-sm" onclick="event.stopPropagation();openProfileModal({ required: false, onSaved: openCertificate })">🪪 学年・組・名前を変更</button>'
+      + '<button class="btn btn-cream btn-sm" onclick="event.stopPropagation();openProfileModal({ required: false, onSaved: openCertificate })">🪪 学年・組・ニックネームを変更</button>'
       + '<button class="btn btn-cream btn-sm" onclick="event.stopPropagation();openPlayLog(\'all\')">📋 詳しい実習記録を見る</button>'
       + '</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
