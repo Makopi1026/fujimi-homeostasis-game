@@ -17,6 +17,7 @@
     deptBest: {},
     deptStats: {},
     wrongIds: [],
+    solvedQIds: {},
     totalAnswered: 0,
     totalCorrect: 0,
     examBest: null,
@@ -52,6 +53,7 @@
 
   function sanitizeState() {
     if (!Array.isArray(state.wrongIds)) state.wrongIds = [];
+    if (!state.solvedQIds || typeof state.solvedQIds !== 'object') state.solvedQIds = {};
     if (!state.deptBest || typeof state.deptBest !== 'object') state.deptBest = {};
     if (!state.deptStats || typeof state.deptStats !== 'object') state.deptStats = {};
     if (!state.cards || typeof state.cards !== 'object') state.cards = {};
@@ -75,6 +77,9 @@
     (window.EXCEL_CARDS || []).forEach(function (c) { validQIds[c.id] = true; });
     state.wrongIds = state.wrongIds.filter(function (id, idx, arr) {
       return !!validQIds[id] && arr.indexOf(id) === idx;
+    });
+    Object.keys(state.solvedQIds).forEach(function (id) {
+      if (!validQIds[id]) delete state.solvedQIds[id];
     });
 
     const validCardIds = {};
@@ -334,6 +339,7 @@
     const deptCardsHtml = window.DEPARTMENTS.map(function (d) {
       const best = state.deptBest[d.id];
       const count = window.QUESTIONS.filter(function (q) { return q.dept === d.id; }).length;
+      const solvedCount = window.QUESTIONS.filter(function (q) { return q.dept === d.id && state.solvedQIds && state.solvedQIds[q.id]; }).length;
       const inputCount = window.QUESTIONS.filter(function (q) { return q.dept === d.id && q.type === 'input'; }).length;
       const boss = window.BOSS_PROFILES[d.id];
       const gim = deptGimmicks[d.id];
@@ -341,7 +347,9 @@
       const rankHtml = best
         ? '<span class="rank-badge rank-' + best.rank + '">' + best.rank + '</span>'
         : '<span class="rank-badge rank-none">未実習</span>';
-      const scoreText = best ? ('最高 ' + best.score + ' / ' + best.total + ' 問') : ('全 ' + count + ' 問' + (inputCount > 0 ? ('・入力' + inputCount + '問') : ''));
+      const scoreText = best
+        ? ('最高 ' + best.score + '/' + best.total + '問 ・ 習得 ' + solvedCount + '/' + count + '問')
+        : ('全' + count + '問（毎回12問出題' + (inputCount > 0 ? '・入力あり' : '') + '）');
 
       return '<button class="dept-card' + (isDoubleDept ? ' dept-card-x2' : '') + '" onclick="FujimiApp.enterDept(' + d.id + ')">'
         + (isDoubleDept ? '<div class="dept7-lobby-ribbon">🔥 ポイント＆HM 2倍ステージ！！（難関計算ボーナス）</div>' : '')
@@ -420,7 +428,7 @@
       + '</section>'
 
       + '<div class="section-head">'
-      + '<h2 class="section-title">🎮 4大ホメオスタシス・ミニゲーム ＆ ランダム道場</h2>'
+      + '<h2 class="section-title">🎮 ホメオスタシス・ミニゲーム ＆ ランダム道場</h2>'
       + '</div>'
       + '<section class="game-arcade-grid arcade-5grid">'
 
@@ -471,7 +479,7 @@
       + '</section>'
 
       + '<div class="section-head">'
-      + '<h2 class="section-title">⚔️ プリントNo.1〜No.7 診療科ボスバトル（各科12問・固有背景＆じっくり直接入力対応）</h2>'
+      + '<h2 class="section-title">⚔️ プリントNo.1〜No.7 診療科ボスバトル（各科20問プール・毎回12問出題＆じっくり直接入力対応）</h2>'
       + '</div>'
       + '<section class="dept-grid">' + deptCardsHtml + '</section>'
 
@@ -946,13 +954,13 @@
 
   function doResetProgress() {
     Object.assign(state, {
-      deptBest: {}, deptStats: {}, wrongIds: [], totalAnswered: 0, totalCorrect: 0,
+      deptBest: {}, deptStats: {}, wrongIds: [], solvedQIds: {}, totalAnswered: 0, totalCorrect: 0,
       examBest: null, internName: '', internClass: '', coins: 200, cards: {}, partnerId: null,
       gears: window.FujimiAvatar.getDefaultGearsOwned(),
       equipped: window.FujimiAvatar.getDefaultEquipped(),
       avatarStyle: { ear: 'pink', face: 'smile' },
       patrolBestScore: 0, raceBestScore: 0, raceBestLaps: 0, kidneyBestScore: 0,
-      coagBestScore: 0, coagBestClots: 0,
+      coagBestScore: 0, coagBestClots: 0, dojoKawaraBest: 0,
       clinicBest: {}, history: [], studyDays: [], playCounts: {}
     });
     saveState();
@@ -1015,10 +1023,12 @@
     ov.setAttribute('aria-label', 'オープニングムービー');
     ov.innerHTML = ''
       + '<div class="opening-shell">'
+      + '<div class="opening-top-bar">'
       + '<div class="opening-header">🏥 富士見中高附属病院 看護実習 〜ホメオスタシスの不思議なしくみ〜</div>'
-      + '<div class="opening-stage" id="openingStage">'
-      + '<video id="openingVideo" class="opening-video" src="assets/video/opening.mp4" playsinline webkit-playsinline autoplay ' + (startUnmuted ? '' : 'muted ') + 'preload="auto"></video>'
       + '<button type="button" id="openingSoundPrompt" class="opening-sound-prompt' + (startUnmuted ? ' hidden' : '') + '">🔊 タップして音声ON</button>'
+      + '</div>'
+      + '<div class="opening-stage" id="openingStage">'
+      + '<video id="openingVideo" class="opening-video" src="assets/video/opening.mp4?v=4" playsinline webkit-playsinline autoplay ' + (startUnmuted ? '' : 'muted ') + 'preload="auto"></video>'
       + '<div class="opening-progress-track"><div id="openingProgressBar" class="opening-progress-bar"></div></div>'
       + '</div>'
       + '<div class="opening-controls">'

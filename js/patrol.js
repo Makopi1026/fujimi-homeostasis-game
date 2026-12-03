@@ -519,9 +519,15 @@
       const resultTitle = aq.correct
         ? ((hasBoss ? '⭕ 正解！ホメオスタシス崩壊体 Ω にフルバースト炸裂（+180 dmg）！' : (isAlreadyMax ? '⭕ 正解！恒常性オーバードライブ発動！' : ('⭕ 正解！武装が【' + PATROL_WEAPONS[patrol.weaponLv - 1].name + '】に進化した！'))) + '（🪙 +' + quizCoin + ' HM）')
         : '❌ 残念！武装進化ならず…でも知識はしっかりゲット！';
+      const patrolWrongHtml = window.FujimiWrongReasons
+        ? window.FujimiWrongReasons.renderBreakdownHTML(aq.choices.map(function (c, i) {
+            return { label: letters[i] || '', text: c.text, isCorrect: c.isCorrect, isPicked: aq.picked === i };
+          }), { qId: q.id, compact: true })
+        : '';
       resultBlock = '<div class="explain-box ' + (aq.correct ? 'ok' : 'ng') + '">'
         + '<div class="explain-head">' + esc(resultTitle) + '</div>'
         + '<div class="explain-body">' + esc(q.explain) + '</div>'
+        + patrolWrongHtml
         + '<div style="display:flex;justify-content:flex-end;margin-top:12px;">'
         + '<button class="btn btn-coral btn-lg" onclick="FujimiPatrol.resumeAfterQuiz()">▶ パトロールを再開する！</button>'
         + '</div></div>';

@@ -3,7 +3,7 @@
 // - 専用 CACHE_NAME（同一オリジンの免疫ゲームキャッシュと完全分離！）
 // - iPad Safari / Chrome オフライン対応 & Safari MP3 Range (206) 安全通過
 // ============================================================================
-const CACHE_NAME = 'fujimi-homeostasis-v16-20261203';
+const CACHE_NAME = 'fujimi-homeostasis-v24-20261203';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './css/styles.css',
   './js/data-core.js',
   './js/data-cards.js',
+  './js/wrong-reasons.js',
   './js/card-art.js',
   './js/avatar.js',
   './js/audio.js',
@@ -32,7 +33,7 @@ const CORE_ASSETS = [
   './assets/images/fujijika_normal.jpg',
   './assets/images/fujijika_happy.jpg',
   './assets/images/fujijika_worried.jpg',
-  './assets/images/fujijika_pajamas.jpg',
+  './assets/images/fujijika_sleepy.jpg',
   './assets/images/intern_night_study.jpg',
   './assets/images/boss_1_fluid.jpg',
   './assets/images/boss_2_clot.jpg',

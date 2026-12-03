@@ -1108,6 +1108,11 @@
 
     let resultHtml = '';
     if (aq.answered) {
+      const acWrongHtml = window.FujimiWrongReasons
+        ? window.FujimiWrongReasons.renderBreakdownHTML(qObj.choices.map(function (txt, idx) {
+            return { label: choiceLabels[idx] || '', text: txt, isCorrect: idx === qObj.answerIdx, isPicked: idx === aq.chosenIdx };
+          }), { qId: qObj.id, compact: true })
+        : '';
       if (aq.correct) {
         resultHtml = ''
           + '<div class="neph-ac-result is-ok">'
@@ -1118,6 +1123,7 @@
           + '<span class="q-pill" style="background:#fff7ed;color:#c2410c;border-color:#fb923c;">🪙 +' + aq.hmGain + ' HM</span>'
           + '</div>'
           + (qObj.explain ? '<div class="neph-ac-explain">🔬 <strong>解説：</strong>' + esc(qObj.explain) + '</div>' : '')
+          + acWrongHtml
           + '</div>';
       } else {
         resultHtml = ''
@@ -1125,6 +1131,7 @@
           + '<div class="neph-ac-res-title">💦 惜しい！でもコンボはそのまま継続中！</div>'
           + '<div style="font-size:12.5px;font-weight:900;color:#991b1b;margin-top:4px;">正解：' + esc(qObj.choices[qObj.answerIdx]) + '</div>'
           + (qObj.explain ? '<div class="neph-ac-explain">🔬 <strong>解説：</strong>' + esc(qObj.explain) + '</div>' : '')
+          + acWrongHtml
           + '</div>';
       }
       resultHtml += '<div style="text-align:center;margin-top:14px;">'

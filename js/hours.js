@@ -93,7 +93,12 @@
     return Date.now();
   }
 
+  function isClosedPreviewMode() {
+    return typeof location !== 'undefined' && /[?&]preview=closed(?:&|$)/.test(location.search || '');
+  }
+
   function isOpenNow() {
+    if (isClosedPreviewMode()) return false;
     if (timeSource === 'tamper') return false;
     return isEpochOpenJst(getCurrentEpochMs());
   }
@@ -308,7 +313,9 @@
       document.body.classList.add('is-hours-closed');
     }
 
+    const isPreview = isClosedPreviewMode();
     const p = getJstParts(getCurrentEpochMs());
+    const displayClock = isPreview ? '20:00' : p.hhmm;
     let screen = document.getElementById('hoursClosedScreen');
     if (!screen) {
       screen = document.createElement('div');
@@ -323,8 +330,11 @@
     const savedBannerHtml = lastSavedPlayTitle
       ? '<div class="hours-saved-banner">✨ さきほどの「<strong>' + esc(lastSavedPlayTitle) + '</strong>」のプレイ記録はしっかり保存されました！おつかれさまでした。</div>'
       : '';
-    const tamperNoteHtml = timeSource === 'tamper'
+    const tamperNoteHtml = (!isPreview && timeSource === 'tamper')
       ? '<div class="hours-tamper-note">⚠️ 端末の時刻とサーバー時刻の整合性を確認できませんでした。インターネットに接続した状態で「営業時間を再確認する」を押してください。</div>'
+      : '';
+    const previewBannerHtml = isPreview
+      ? '<div class="hours-saved-banner">👀 <strong>営業時間外プレビュー表示中</strong>（20:00 JST 想定）— 確認が終わったら下のボタンで通常画面に戻れます。</div>'
       : '';
 
     screen.innerHTML = ''
@@ -333,33 +343,32 @@
       + '<span class="hours-night-pill">🌙 富士見中高附属病院 看護実習 — 営業時間外のご案内</span>'
       + '<h1 class="hours-closed-title">ただいま本日の診療時間外です</h1>'
       + '<div class="hours-clock-row">'
-      + '<span class="hours-clock-badge">🕒 現在の日本標準時：<strong id="hoursClosedClock">' + p.hhmm + '</strong>（JST）</span>'
+      + '<span class="hours-clock-badge">🕒 現在の日本標準時：<strong id="hoursClosedClock">' + displayClock + '</strong>（JST）</span>'
       + '<span class="hours-hours-badge">🏥 利用可能時間：毎日 <strong>6:00〜19:30</strong></span>'
       + '</div>'
       + '</div>'
 
+      + previewBannerHtml
       + savedBannerHtml
       + tamperNoteHtml
 
-      + '<div class="hours-art-duo">'
-      + '<figure class="hours-art-card is-pajamas">'
-      + '<img src="assets/images/fujijika_pajamas.jpg" alt="パジャマのふじじか先生" loading="eager"/>'
-      + '<figcaption>🩺 <strong>パジャマのふじじか先生</strong><span>しっかり休んで、また明日会おうね！</span></figcaption>'
-      + '</figure>'
-      + '<figure class="hours-art-card is-study">'
-      + '<img src="assets/images/intern_night_study.jpg" alt="夜に自室で勉強する実習生" loading="eager"/>'
-      + '<figcaption>📖 <strong>夜の自主学習タイム</strong><span>プリントやノートで力をつけよう！</span></figcaption>'
-      + '</figure>'
-      + '</div>'
-
+      + '<div class="hours-message-stage">'
+      + '<img class="hours-side-illust is-sensei" src="assets/images/fujijika_sleepy.jpg" alt="白衣で眠そうなふじじか先生" loading="eager"/>'
       + '<div class="hours-message-box">'
-      + '<div class="hours-message-speaker">🩺 ふじじか先生からのメッセージ</div>'
+      + '<div class="hours-message-speaker">🩺 ふじじか先生より</div>'
       + '<p class="hours-message-text">' + esc(CLOSED_MESSAGE) + '</p>'
+      + '</div>'
+      + '<img class="hours-side-illust is-intern" src="assets/images/intern_night_study.jpg" alt="夜に自室で勉強する実習生キャラクター" loading="eager"/>'
       + '</div>'
 
       + '<div class="hours-closed-footer">'
-      + '<button type="button" class="btn btn-sky" onclick="FujimiHours.recheckNow()">🔄 営業時間を再確認する</button>'
-      + '<div class="hours-source-note">時刻確認元：' + esc(timeSourceLabel) + '</div>'
+      + (isPreview
+        ? '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
+          + '<button type="button" class="btn btn-coral" onclick="FujimiHours.exitPreview()">🔙 通常画面へ戻る（プレビュー終了）</button>'
+          + '<button type="button" class="btn btn-sky" onclick="FujimiHours.recheckNow()">🔄 営業時間を再確認する</button>'
+          + '</div>'
+        : '<button type="button" class="btn btn-sky" onclick="FujimiHours.recheckNow()">🔄 営業時間を再確認する</button>')
+      + '<div class="hours-source-note">時刻確認元：' + esc(isPreview ? '時間外プレビュー（実稼働時はサーバーHTTP Date／外部時刻API）' : timeSourceLabel) + '</div>'
       + '</div>'
       + '</div>';
   }
@@ -393,7 +402,7 @@
     // 時間外（19:30〜翌5:59 JST）
     if (closedActive) {
       const clk = document.getElementById('hoursClosedClock');
-      if (clk) clk.textContent = getJstParts(getCurrentEpochMs()).hhmm;
+      if (clk && !isClosedPreviewMode()) clk.textContent = getJstParts(getCurrentEpochMs()).hhmm;
       return false;
     }
 
@@ -494,6 +503,12 @@
     });
   }
 
+  function exitPreview() {
+    if (typeof location === 'undefined') return;
+    const cleanUrl = location.pathname + (location.hash || '');
+    location.replace(cleanUrl);
+  }
+
   window.FujimiHours = {
     init: init,
     syncTime: syncTime,
@@ -505,6 +520,7 @@
     notifyPlayEnded: notifyPlayEnded,
     checkAndBlockIfClosed: checkAndBlockIfClosed,
     recheckNow: recheckNow,
+    exitPreview: exitPreview,
     getStatus: function () {
       const ms = getCurrentEpochMs();
       return {

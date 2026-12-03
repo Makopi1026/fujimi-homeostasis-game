@@ -257,6 +257,20 @@
     }
   ];
 
+  // レース固有18問に race_01〜race_18 のIDを付与し、間違い選択肢解説を登録
+  (function registerRaceSpecialReasons() {
+    let seq = 1;
+    ROUTES.forEach(function (rt) {
+      (rt.specialQs || []).forEach(function (sq) {
+        sq.id = 'race_' + (seq < 10 ? '0' + seq : String(seq));
+        seq += 1;
+        if (window.FujimiWrongReasons && window.FujimiWrongReasons.registerRaceQuestion) {
+          window.FujimiWrongReasons.registerRaceQuestion(sq.id, sq.choices, sq.answer);
+        }
+      });
+    });
+  })();
+
   // 人体循環図上のベース血管網（常時背景に描画）
   const BASE_VESSELS = [
     // 右側：動脈系（赤）
@@ -1246,6 +1260,7 @@
     race.lapQs = buildLapQuestions(route);
     race.qIdx = 0;
     race.lastFeedMsg = '';
+    race.lastFeedExtraHtml = '';
     race.currentLapTrail = [];
     race.racerPos = { x: 181, y: 205, type: 'art', angle: 0 };
     if (!isInitial) {
@@ -1372,6 +1387,13 @@
         launchRacerAlong(nextSeg, 560, false, '⚠️ 失速 -4秒', '#dc2626');
       }
     }
+
+    const raceWrongHtml = window.FujimiWrongReasons
+      ? window.FujimiWrongReasons.renderBreakdownHTML(race.curChoices.map(function (c, i) {
+          return { label: String(i + 1), text: c.text, isCorrect: c.isCorrect, isPicked: i === idx };
+        }), { qId: q.id, compact: true })
+      : '';
+    race.lastFeedExtraHtml = raceWrongHtml;
 
     updateHud();
     updateTourBadges();
@@ -1584,7 +1606,7 @@
       if (race.lastFeedMsg && race.phase === 'systemic') {
         feed.style.display = 'block';
         feed.className = 'race-mini-feed ' + (race.lastFeedOk ? 'is-ok' : 'is-ng');
-        feed.textContent = race.lastFeedMsg;
+        feed.innerHTML = '<div>' + esc(race.lastFeedMsg) + '</div>' + (race.lastFeedExtraHtml || '');
       } else {
         feed.style.display = 'none';
       }

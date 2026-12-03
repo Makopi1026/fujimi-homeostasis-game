@@ -1,5 +1,5 @@
 // ============================================================================
-// ホメオスタシス・カード道場（全105問：Essential / Master / 入試 / ○× / 記述カード）
+// ホメオスタシス・カード道場（全165問：Essential / Master / 入試 / ○× / 記述カード）
 // ＋ 🥋 瓦割りエンドレス連続コンボ（10問ごとに難問瓦出現・コンボ報酬・自己ベスト記録保存！）
 // ＋ 全7科（プリントNo.1〜No.7）正七角形 習熟度レーダーチャート
 // ============================================================================
@@ -687,6 +687,12 @@
         + '<span class="choice-text">' + esc(c.text) + '</span>' + mark + '</button>';
     }).join('');
 
+    const kawaraWrongHtml = (dojo.answered && Array.isArray(dojo.choices) && window.FujimiWrongReasons)
+      ? window.FujimiWrongReasons.renderBreakdownHTML(dojo.choices.map(function (c, i) {
+          return { label: letters[i] || '', text: c.text, isCorrect: c.isCorrect, isPicked: dojo.pickedChoice === i };
+        }), { qId: item.id })
+      : '';
+
     const explainHtml = dojo.answered
       ? '<div class="explain-box ' + (dojo.correct ? 'ok' : 'ng') + '">'
         + '<div class="explain-head">'
@@ -695,6 +701,7 @@
           : '💥 拳が弾かれた…！正解は【' + esc(item.a) + '】')
         + '</div>'
         + '<div class="explain-body">' + esc(item.explain) + '</div>'
+        + kawaraWrongHtml
         + '<div style="display:flex;justify-content:flex-end;margin-top:12px;">'
         + '<button class="btn btn-coral btn-lg" onclick="FujimiDojo.next()">'
         + (dojo.correct ? ('次の瓦（第' + (dojo.streak + 1) + '枚目）へ！ →') : '🥋 記録と報酬を確認する →')
@@ -826,10 +833,16 @@
     const dojoCoinPill = (dojo.correct && dojo.lastCoinGain)
       ? ' <span class="q-pill" style="background:#fef3c7;color:#92400e;border-color:#f59e0b;margin-left:6px;">🪙 +' + dojo.lastCoinGain + ' HM' + ((item.examLevel || (item.diff || 1) >= 3) ? '（難問ボーナス！）' : '') + '</span>'
       : '';
+    const dojoWrongHtml = (dojo.answered && dojo.mode !== 'desc' && dojo.mode !== 'ox' && Array.isArray(dojo.choices) && window.FujimiWrongReasons)
+      ? window.FujimiWrongReasons.renderBreakdownHTML(dojo.choices.map(function (c, i) {
+          return { label: ['A', 'B', 'C', 'D'][i] || '', text: c.text, isCorrect: c.isCorrect, isPicked: dojo.pickedChoice === i };
+        }), { qId: item.id })
+      : '';
     const explainHtml = dojo.answered && dojo.mode !== 'desc'
       ? '<div class="explain-box ' + (dojo.correct ? 'ok' : 'ng') + '">'
         + '<div class="explain-head">' + (dojo.correct ? '⭕ 正解！' : '❌ おしい！正解は【' + esc(item.a) + '】') + dojoCoinPill + '</div>'
         + '<div class="explain-body">' + esc(item.explain || '重要な基本事項をしっかり押さえよう！') + '</div>'
+        + dojoWrongHtml
         + '<div style="display:flex;justify-content:flex-end;margin-top:12px;">'
         + '<button class="btn btn-coral btn-lg" onclick="FujimiDojo.next()">' + (dojo.idx + 1 >= dojo.items.length ? '結果を見る →' : '次のカードへ →') + '</button>'
         + '</div></div>'

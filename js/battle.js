@@ -224,8 +224,30 @@
   function startDepartment(deptId) {
     const dept = window.DEPARTMENTS.find(function (d) { return d.id === deptId; });
     if (!dept) return;
-    const list = window.QUESTIONS.filter(function (q) { return q.dept === deptId; });
-    if (list.length === 0) return;
+    const all = window.QUESTIONS.filter(function (q) { return q.dept === deptId; });
+    if (all.length === 0) return;
+
+    // 各科20問プールから1回12問をスマート選出（要再診 → 未習得 → 既習の順で優先し、毎回新鮮に！）
+    const DEPT_RUN_SIZE = 12;
+    let list = all;
+    if (all.length > DEPT_RUN_SIZE) {
+      const state = (window.FujimiApp && window.FujimiApp.state) ? window.FujimiApp.state : { wrongIds: [], solvedQIds: {} };
+      const wrongSet = {};
+      (state.wrongIds || []).forEach(function (id) { wrongSet[id] = true; });
+      const solvedMap = state.solvedQIds || {};
+
+      const wrongPool = shuffle(all.filter(function (q) { return !!wrongSet[q.id]; }));
+      const unsolvedPool = shuffle(all.filter(function (q) { return !wrongSet[q.id] && !solvedMap[q.id]; }));
+      const solvedPool = shuffle(all.filter(function (q) { return !wrongSet[q.id] && !!solvedMap[q.id]; }));
+
+      const picked = wrongPool.concat(unsolvedPool).concat(solvedPool).slice(0, DEPT_RUN_SIZE);
+      // 選んだ12問を基礎(1)→標準(2)→応用入試(3)の順に並べ替えてテンポよく出題！
+      const d1 = shuffle(picked.filter(function (q) { return (q.diff || 1) === 1; }));
+      const d2 = shuffle(picked.filter(function (q) { return (q.diff || 1) === 2; }));
+      const d3 = shuffle(picked.filter(function (q) { return (q.diff || 1) >= 3; }));
+      list = d1.concat(d2).concat(d3);
+    }
+
     if (window.playTone) window.playTone('tap');
     startSession({
       mode: 'dept',
@@ -757,6 +779,11 @@
           ? '<div class="explain-box ' + (rq.correct ? 'ok' : 'ng') + '">'
             + '<div class="explain-head">' + (rq.correct ? '⚡ 蘇生成功！バイタル ❤️×2 回復！' : '💔 救命失敗… 治療を一時中断します') + '</div>'
             + '<div class="explain-body">' + esc(rq.q.explain) + '</div>'
+            + (window.FujimiWrongReasons
+              ? window.FujimiWrongReasons.renderBreakdownHTML(rq.choices.map(function (c, i) {
+                  return { label: letters[i], text: c.text, isCorrect: c.isCorrect, isPicked: rq.picked === i };
+                }), { qId: rq.q.id, compact: true })
+              : '')
             + '<div style="display:flex;justify-content:flex-end;margin-top:12px;">'
             + '<button class="btn ' + (rq.correct ? 'btn-mint' : 'btn-coral') + ' btn-lg" onclick="FujimiBattle.finishReviveStep()">'
             + (rq.correct ? 'バトルへ復帰する！ →' : '結果を確認する →') + '</button>'
@@ -1023,10 +1050,17 @@
         ? '<div class="dept-perk-toast">' + esc(session.lastEffect.perkMsg) + '</div>'
         : '';
 
+      const wrongBreakdownHtml = (q.type === 'choice' && Array.isArray(cur.choices) && window.FujimiWrongReasons)
+        ? window.FujimiWrongReasons.renderBreakdownHTML(cur.choices.map(function (c, i) {
+            return { label: ['A', 'B', 'C', 'D'][i] || '', text: c.text, isCorrect: c.isCorrect, isPicked: cur.pickedIdx === i };
+          }), { qId: q.id })
+        : '';
+
       explainHtml = '<div class="explain-box ' + (cur.correct ? 'ok' : 'ng') + '">'
         + '<div class="explain-head">' + (cur.correct ? '⭕ 正解！お見事！' : '❌ おしい！ここを押さえよう') + coinBadge + '</div>'
         + perkNoticeHtml
         + '<div class="explain-body">' + esc(q.explain) + extraCorrectHtml + '</div>'
+        + wrongBreakdownHtml
         + '<div style="display:flex;justify-content:flex-end;margin-top:12px;">'
         + '<button class="btn btn-coral btn-lg" onclick="FujimiBattle.nextQuestion()">' + nextLabel + '</button>'
         + '</div></div>';
@@ -1114,6 +1148,8 @@
       if (session.combo > session.maxCombo) session.maxCombo = session.combo;
       state.totalCorrect += 1;
       state.wrongIds = state.wrongIds.filter(function (id) { return id !== q.id; });
+      if (!state.solvedQIds || typeof state.solvedQIds !== 'object') state.solvedQIds = {};
+      if (q && q.id) state.solvedQIds[q.id] = 1;
       if (st) st.correctHits += 1;
 
       const isFever = session.combo >= feverMin;

@@ -1232,6 +1232,11 @@
               + '<span class="choice-text">' + esc(ch.text) + '</span>' + mark + '</button>';
           }).join('')
         + '</div>'
+        + (sim.diagSolved && window.FujimiWrongReasons
+          ? window.FujimiWrongReasons.renderBreakdownHTML(sim.diagChoices.map(function (ch, idx) {
+              return { label: letters[idx], text: ch.text, isCorrect: !!ch.correct, isPicked: !!sim.diagWrongIdx[idx], reason: ch.feedback };
+            }), { compact: true })
+          : '')
         + '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;">'
         + (!sim.diagSolved ? '<button class="btn btn-cream btn-sm" onclick="FujimiClinic.goToStep(2)">← 検査を追加する</button>' : '<span></span>')
         + (sim.diagSolved ? '<button class="btn btn-coral btn-lg pop-in" onclick="FujimiClinic.goToStep(4)">💉 STEP 4：治療プロトコルへ進む →</button>' : '')
@@ -1271,6 +1276,11 @@
         + '<div class="explain-box ok" style="margin:8px 0 12px;">'
         + '<div class="explain-head">🩺 ふじじか指導医の臨床カンファレンス解説</div>'
         + '<div class="explain-body">' + esc(c.conferenceNote) + '</div>'
+        + (window.FujimiWrongReasons && Array.isArray(sim.treatChoices)
+          ? window.FujimiWrongReasons.renderBreakdownHTML(sim.treatChoices.map(function (ch, idx) {
+              return { label: ['A', 'B', 'C', 'D'][idx] || '', text: ch.text, isCorrect: !!ch.correct, isPicked: !!sim.treatWrongIdx[idx], reason: ch.feedback };
+            }), { compact: true })
+          : '')
         + '</div>'
         + '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;">'
         + '<button class="btn btn-coral btn-lg" onclick="FujimiClinic.startCase(\'' + nextCase.id + '\')">次の症例へ（' + esc(nextCase.no) + '）→</button>'
