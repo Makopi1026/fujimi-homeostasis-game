@@ -21,6 +21,10 @@
     totalAnswered: 0,
     totalCorrect: 0,
     examBest: null,
+    studentId: '',
+    internGrade: '',
+    internClassNum: '',
+    internAttendNo: '',
     internName: '',
     internClass: '',
     coins: 200,
@@ -67,7 +71,17 @@
     if (!Array.isArray(state.studyDays)) state.studyDays = [];
     if (!state.playCounts || typeof state.playCounts !== 'object') state.playCounts = {};
     if (!state.clinicBest || typeof state.clinicBest !== 'object') state.clinicBest = {};
+    if (typeof state.studentId !== 'string' || !state.studentId.trim()) {
+      state.studentId = 'st_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+    if (typeof state.internGrade !== 'string') state.internGrade = '';
+    if (typeof state.internClassNum !== 'string') state.internClassNum = '';
+    if (typeof state.internAttendNo !== 'string') state.internAttendNo = '';
+    if (typeof state.internName !== 'string') state.internName = '';
     if (typeof state.internClass !== 'string') state.internClass = '';
+    if (state.internGrade && state.internClassNum && !state.internClass) {
+      state.internClass = formatClassLabel(state.internGrade, state.internClassNum, state.internAttendNo);
+    }
     if (typeof state.dojoKawaraBest !== 'number' || isNaN(state.dojoKawaraBest) || state.dojoKawaraBest < 0) state.dojoKawaraBest = 0;
     if (typeof state.coins !== 'number' || isNaN(state.coins) || state.coins < 0) state.coins = 200;
     state.schemaVersion = 1;
@@ -209,6 +223,9 @@
     });
     if (state.history.length > 100) state.history.length = 100;
     saveState();
+    if (window.FujimiReport && window.FujimiReport.sendNow) {
+      window.FujimiReport.sendNow('activity', { lastTitle: entry.title || '', lastDetail: entry.detail || '' });
+    }
     if (window.FujimiHours && window.FujimiHours.notifyPlayEnded) {
       window.FujimiHours.notifyPlayEnded(entry.title || '');
     }
@@ -388,16 +405,30 @@
         + '</div>'
       : '<button class="partner-lobby-pill empty" onclick="FujimiGacha.open(\'partner\')">✨ ガチャで体内環境パートナーを編成しよう！ →</button>';
 
+    const profileReady = hasCompleteProfile();
+    const profileLabel = profileReady
+      ? ((state.internClass ? state.internClass + '・' : '') + state.internName)
+      : '未登録（クリックして登録）';
+    const profilePillHtml = '<button type="button" class="profile-id-pill' + (profileReady ? '' : ' is-unset') + '" onclick="openProfileModal({ required: false })" title="学年・組・実習生名を変更">'
+      + '🪪 ' + esc(profileLabel) + ' <span style="opacity:0.75;">✏️</span>'
+      + '</button>';
+    const avatarDisplayName = (state.internName && state.internName.trim()) ? state.internName.trim() : 'あなた';
+
     const app = document.getElementById('app');
     app.innerHTML = ''
       + '<section class="hero-card hero-atrium pop-in">'
       + '<div class="hero-scrim"></div>'
       + '<div class="hero-grid">'
       + '<div>'
-      + '<div class="hero-tag">🏥 生物基礎 体内環境と恒常性RPG ／ 全' + totalPoolCount + '問収録・4大ミニゲーム＆全7科 ／ 🕒 営業時間 6:00〜19:30</div>'
+      + '<div class="hero-tag">🏥 生物基礎 体内環境と恒常性RPG ／ 全' + totalPoolCount + '問収録・4大ミニゲーム＆全7科 ／ '
+      + ((window.FujimiHours && window.FujimiHours.isRestrictionEnabled && !window.FujimiHours.isRestrictionEnabled())
+        ? '⚠️ 営業時間制限 一時解除中（確認用）'
+        : '🕒 営業時間 6:00〜19:30')
+      + '</div>'
       + '<h1 class="hero-title">富士見中高附属病院<br>看護実習 〜ホメオスタシスの不思議なしくみ〜</h1>'
       + '<p class="hero-sub">体液・血液凝固・血管と心臓・循環・酸素解離曲線・腎臓とクリアランス計算まで、ふじじか先生と一緒に完全攻略しよう！</p>'
       + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">'
+      + profilePillHtml
       + '<button id="lobbyBgmPill" class="bgm-pill" onclick="toggleBgm(event)">▶ タップしてBGMを再生 ♪</button>'
       + '<button class="bgm-pill op-replay-pill" onclick="openOpeningMovie(true)" title="オープニングムービーを再生">🎬 OPムービー</button>'
       + partnerBannerHtml
@@ -410,7 +441,7 @@
       + '<div class="mascot-stage hero-duo-stage">'
       + '<button class="my-avatar-btn" onclick="FujimiAvatar.openWardrobe()" title="クリックしてアバターをきせかえる">'
       + '<div class="avatar-medallion avatar-medallion-sm">' + window.FujimiAvatar.render(108) + '</div>'
-      + '<div class="mascot-nameplate my-nameplate">🧑‍⚕️ あなた（装備 ' + gearCount + '/' + window.DOCTOR_GEARS.length + '）</div>'
+      + '<div class="mascot-nameplate my-nameplate">🧑‍⚕️ ' + esc(avatarDisplayName) + '（装備 ' + gearCount + '/' + window.DOCTOR_GEARS.length + '）</div>'
       + '</button>'
       + '<div style="display:flex;flex-direction:column;align-items:center;">'
       + '<div class="mascot-medallion mascot-float">' + window.FujimiArt.getFujijikaHTML(mood, 122) + '</div>'
@@ -474,7 +505,7 @@
       + '<h3>🃏 ランダム道場</h3>'
       + '<p>基礎・全範囲・入試・○×・記述に加え、<strong>10問ごとに難問が出る「🥋 瓦割り連続コンボ」</strong>搭載！<br><strong>瓦割り最高：' + (state.dojoKawaraBest || 0) + ' 連続</strong></p>'
       + '</div>'
-      + '<button class="btn btn-mint" onclick="FujimiDojo.openMenu()">ランダム道場をひらく</button>'
+      + '<button class="btn btn-mint" onclick="FujimiApp.enterDojo()">ランダム道場をひらく</button>'
       + '</div>'
       + '</section>'
 
@@ -536,22 +567,178 @@
     if (window.FujimiAudio) window.FujimiAudio.updateAudioUI();
   }
 
-  function enterDept(id) { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'battle'; window.FujimiBattle.startDepartment(id); }
-  function enterReview() { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'battle'; window.FujimiBattle.startReview(); }
-  function enterExam() { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'battle'; window.FujimiBattle.startExam(); }
-  function enterPatrol() { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'patrol'; window.FujimiPatrol.start(); }
-  function enterRace() { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'race'; window.FujimiRace.start(); }
-  function enterKidney() { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'kidney'; window.FujimiKidneyPro.open(); }
-  function enterCoag() { if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return; stopOtherModes(); currentView = 'coag'; window.FujimiCoagPuzzle.open(); }
-  function enterClinic() {
+  function formatClassLabel(grade, classNum, attendNo) {
+    const g = String(grade || '').trim();
+    const c = String(classNum || '').trim();
+    const n = String(attendNo || '').trim().replace(/番$/, '');
+    const parts = [];
+    if (g) parts.push(g);
+    if (c) parts.push(c);
+    if (n) parts.push(n + '番');
+    return parts.join(' ');
+  }
+
+  function hasCompleteProfile() {
+    const hasName = !!(state.internName && state.internName.trim());
+    const hasClass = !!((state.internGrade && state.internClassNum) || (state.internClass && state.internClass.trim()));
+    return hasName && hasClass;
+  }
+
+  let profileModalLocked = false;
+  let profileAfterSaveCb = null;
+
+  function ensureProfileThen(actionFn) {
     if (window.FujimiHours && window.FujimiHours.checkAndBlockIfClosed()) return;
-    if (!isClinicUnlocked()) {
-      if (window.playTone) window.playTone('ng');
+    if (!hasCompleteProfile()) {
+      openProfileModal({ required: true, onSaved: actionFn });
       return;
     }
-    stopOtherModes();
-    currentView = 'clinic';
-    window.FujimiClinic.openMenu();
+    if (typeof actionFn === 'function') actionFn();
+  }
+
+  function openProfileModal(opts) {
+    if (window.FujimiHours && window.FujimiHours.isClosedActive && window.FujimiHours.isClosedActive()) return;
+    const o = opts || {};
+    const isRequired = !!o.required && !hasCompleteProfile();
+    profileModalLocked = isRequired;
+    profileAfterSaveCb = typeof o.onSaved === 'function' ? o.onSaved : null;
+
+    const grades = ['中1', '中2', '中3', '高1', '高2', '高3'];
+    const classes = ['1組', '2組', '3組', '4組', '5組', '6組', '7組', '8組', '9組', '10組', 'A組', 'B組', 'C組', 'D組', 'E組', 'F組'];
+
+    const gradeOptions = '<option value="">選択</option>' + grades.map(function (g) {
+      return '<option value="' + g + '"' + (state.internGrade === g ? ' selected' : '') + '>' + g + '</option>';
+    }).join('');
+    const classOptions = '<option value="">選択</option>' + classes.map(function (c) {
+      return '<option value="' + c + '"' + (state.internClassNum === c ? ' selected' : '') + '>' + c + '</option>';
+    }).join('');
+
+    const body = document.getElementById('customModalBody');
+    if (!body) return;
+
+    body.innerHTML = ''
+      + '<div class="modal-header">'
+      + '<h2 class="modal-title">🪪 富士見中高附属病院 看護実習生 登録</h2>'
+      + (!isRequired ? '<button class="btn btn-cream btn-sm" onclick="closeCustomModal()">✕ とじる</button>' : '')
+      + '</div>'
+      + '<div class="profile-modal-hero">'
+      + '<div>' + window.FujimiArt.getFujijikaHTML('happy', 78) + '</div>'
+      + '<div class="profile-modal-speech">'
+      + '<div style="font-size:11.5px;font-weight:900;color:#92400e;margin-bottom:2px;">🩺 ふじじか先生より</div>'
+      + (isRequired
+        ? 'ようこそ富士見中高附属病院へ！実習を始める前に、<strong>何年何組</strong>と<strong>実習生名</strong>を実習生証に登録しようね！（あとからいつでも変更できるよ）'
+        : '実習生証の<strong>学年・組・出席番号・実習生名</strong>を変更できるよ！変更内容は修了証にも自動で反映されるよ。')
+      + '</div>'
+      + '</div>'
+      + '<form id="profileRegForm" onsubmit="submitProfileForm(event)" novalidate>'
+      + '<div id="profileErrorBox" class="profile-error-box"></div>'
+      + '<div class="profile-form-grid">'
+      + '<div class="profile-field">'
+      + '<label class="profile-label" for="profGrade">学年 <span class="profile-req-tag">必須</span></label>'
+      + '<select id="profGrade" class="profile-select" required>' + gradeOptions + '</select>'
+      + '</div>'
+      + '<div class="profile-field">'
+      + '<label class="profile-label" for="profClassNum">組 <span class="profile-req-tag">必須</span></label>'
+      + '<select id="profClassNum" class="profile-select" required>' + classOptions + '</select>'
+      + '</div>'
+      + '<div class="profile-field">'
+      + '<label class="profile-label" for="profAttendNo">出席番号 <span class="profile-opt-tag">任意</span></label>'
+      + '<input id="profAttendNo" class="profile-input" type="text" inputmode="numeric" maxlength="4" placeholder="例：15" value="' + esc(state.internAttendNo || '') + '"/>'
+      + '</div>'
+      + '<div class="profile-field is-full">'
+      + '<label class="profile-label" for="profCharName">実習生名 <span class="profile-req-tag">必須</span></label>'
+      + '<input id="profCharName" class="profile-input" type="text" maxlength="20" placeholder="例：富士見 花子（ニックネーム可）" value="' + esc(state.internName || '') + '" required/>'
+      + '</div>'
+      + '</div>'
+      + '<div class="profile-note">※ 登録した学年・組・実習生名は修了証と学習状況の記録に使われます。ロビーの「🪪 実習生証」からいつでも変更できます。</div>'
+      + '<div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">'
+      + (!isRequired ? '<button type="button" class="btn btn-cream" onclick="closeCustomModal()">キャンセル</button>' : '')
+      + '<button type="submit" class="btn btn-coral btn-lg">' + (isRequired ? '🪪 登録して実習を始める！ →' : '💾 プロフィールを保存する') + '</button>'
+      + '</div>'
+      + '</form>';
+
+    const modal = document.getElementById('customModal');
+    if (modal) modal.classList.add('open');
+    syncPrintBodyClasses();
+    const firstEl = !state.internGrade ? document.getElementById('profGrade') : document.getElementById('profCharName');
+    if (firstEl && typeof firstEl.focus === 'function') {
+      setTimeout(function () { try { firstEl.focus(); } catch (e) {} }, 60);
+    }
+  }
+
+  function submitProfileForm(ev) {
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    const gEl = document.getElementById('profGrade');
+    const cEl = document.getElementById('profClassNum');
+    const aEl = document.getElementById('profAttendNo');
+    const nEl = document.getElementById('profCharName');
+    const errEl = document.getElementById('profileErrorBox');
+
+    const grade = gEl ? String(gEl.value || '').trim() : '';
+    const classNum = cEl ? String(cEl.value || '').trim() : '';
+    const attendNo = aEl ? String(aEl.value || '').trim().replace(/[０-９]/g, function (s) {
+      return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+    }).replace(/[^0-9A-Za-z]/g, '') : '';
+    const charName = nEl ? String(nEl.value || '').trim() : '';
+
+    const errs = [];
+    if (!grade) errs.push('学年');
+    if (!classNum) errs.push('組');
+    if (!charName) errs.push('実習生名');
+
+    if (errs.length > 0) {
+      if (window.playTone) window.playTone('ng');
+      if (errEl) {
+        errEl.textContent = '⚠️ ' + errs.join('・') + ' を入力してください。';
+        errEl.classList.add('is-show');
+      }
+      return false;
+    }
+
+    const wasFirst = !hasCompleteProfile();
+    state.internGrade = grade;
+    state.internClassNum = classNum;
+    state.internAttendNo = attendNo;
+    state.internClass = formatClassLabel(grade, classNum, attendNo);
+    state.internName = charName;
+    saveState();
+
+    profileModalLocked = false;
+    const cb = profileAfterSaveCb;
+    profileAfterSaveCb = null;
+
+    if (window.playTone) window.playTone('ok');
+    closeCustomModal();
+    if (currentView === 'lobby') renderLobby();
+
+    if (window.FujimiReport && window.FujimiReport.sendNow) {
+      window.FujimiReport.sendNow(wasFirst ? 'register' : 'profile_update', { force: true });
+    }
+
+    if (typeof cb === 'function') {
+      cb();
+    }
+    return false;
+  }
+
+  function enterDept(id) { ensureProfileThen(function () { stopOtherModes(); currentView = 'battle'; window.FujimiBattle.startDepartment(id); }); }
+  function enterReview() { ensureProfileThen(function () { stopOtherModes(); currentView = 'battle'; window.FujimiBattle.startReview(); }); }
+  function enterExam() { ensureProfileThen(function () { stopOtherModes(); currentView = 'battle'; window.FujimiBattle.startExam(); }); }
+  function enterPatrol() { ensureProfileThen(function () { stopOtherModes(); currentView = 'patrol'; window.FujimiPatrol.start(); }); }
+  function enterRace() { ensureProfileThen(function () { stopOtherModes(); currentView = 'race'; window.FujimiRace.start(); }); }
+  function enterKidney() { ensureProfileThen(function () { stopOtherModes(); currentView = 'kidney'; window.FujimiKidneyPro.open(); }); }
+  function enterCoag() { ensureProfileThen(function () { stopOtherModes(); currentView = 'coag'; window.FujimiCoagPuzzle.open(); }); }
+  function enterDojo() { ensureProfileThen(function () { window.FujimiDojo.openMenu(); }); }
+  function enterClinic() {
+    ensureProfileThen(function () {
+      if (!isClinicUnlocked()) {
+        if (window.playTone) window.playTone('ng');
+        return;
+      }
+      stopOtherModes();
+      currentView = 'clinic';
+      window.FujimiClinic.openMenu();
+    });
   }
 
   // Pocket Handbook Modal (No.1 - No.7)
@@ -808,8 +995,17 @@
       + '<div class="cert-stamp"><span>ふじじか</span><span>先生印</span></div>'
       + '</div>'
       + '</div>'
+      + (window.FujimiReport && window.FujimiReport.isConfigured && window.FujimiReport.isConfigured()
+        ? '<div class="cert-sync-strip no-print">'
+          + '<span id="certSyncStatus">☁️ 先生への自動送信：有効（最終送信：' + esc(window.FujimiReport.getLastSentAt() || 'プレイ後に自動送信') + '）</span>'
+          + '<button type="button" class="btn btn-sky btn-sm" id="certManualSendBtn" onclick="sendReportManually()">📤 今すぐ先生へ送信</button>'
+          + '</div>'
+        : '')
       + '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+      + '<button class="btn btn-cream btn-sm" onclick="event.stopPropagation();openProfileModal({ required: false, onSaved: openCertificate })">🪪 学年・組・名前を変更</button>'
       + '<button class="btn btn-cream btn-sm" onclick="event.stopPropagation();openPlayLog(\'all\')">📋 詳しい実習記録を見る</button>'
+      + '</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
       + '<button class="btn btn-sky" onclick="printCertificate()">🖨 印刷 ／ PDF保存</button>'
       + '<button class="btn btn-cream" onclick="closeCustomModal()">とじる</button>'
@@ -846,6 +1042,7 @@
     saveState();
     const el = document.getElementById('certNamePreview');
     if (el) el.textContent = (val.trim() || '（おなまえを入力）') + ' 殿';
+    if (currentView === 'lobby') renderLobby();
   }
 
   function updateInternClass(val) {
@@ -853,6 +1050,24 @@
     saveState();
     const el = document.getElementById('certClassPreview');
     if (el) el.textContent = val.trim();
+    if (currentView === 'lobby') renderLobby();
+  }
+
+  function sendReportManually() {
+    if (!window.FujimiReport || !window.FujimiReport.sendNow) return;
+    const btn = document.getElementById('certManualSendBtn');
+    const stEl = document.getElementById('certSyncStatus');
+    if (btn) { btn.disabled = true; btn.textContent = '送信中…'; }
+    window.FujimiReport.sendNow('manual', { force: true }).then(function (res) {
+      if (btn) { btn.disabled = false; btn.textContent = '📤 今すぐ先生へ送信'; }
+      if (res && res.sent) {
+        if (window.playTone) window.playTone('ok');
+        if (stEl) stEl.textContent = '✅ 先生へ学習状況を送信しました！（' + (window.FujimiReport.getLastSentAt() || 'たった今') + '）';
+      } else {
+        if (window.playTone) window.playTone('ng');
+        if (stEl) stEl.textContent = '⚠️ 送信できませんでした。ネットワーク接続を確認してもう一度お試しください。';
+      }
+    });
   }
 
   function openSaveManager(statusMsg, isErr) {
@@ -955,7 +1170,8 @@
   function doResetProgress() {
     Object.assign(state, {
       deptBest: {}, deptStats: {}, wrongIds: [], solvedQIds: {}, totalAnswered: 0, totalCorrect: 0,
-      examBest: null, internName: '', internClass: '', coins: 200, cards: {}, partnerId: null,
+      examBest: null, internGrade: '', internClassNum: '', internAttendNo: '',
+      internName: '', internClass: '', coins: 200, cards: {}, partnerId: null,
       gears: window.FujimiAvatar.getDefaultGearsOwned(),
       equipped: window.FujimiAvatar.getDefaultEquipped(),
       avatarStyle: { ear: 'pink', face: 'smile' },
@@ -964,11 +1180,18 @@
       clinicBest: {}, history: [], studyDays: [], playCounts: {}
     });
     saveState();
-    closeCustomModal();
+    profileModalLocked = false;
+    closeCustomModal(true);
     goLobby();
+    if (!hasCompleteProfile()) {
+      openProfileModal({ required: true });
+    }
   }
 
-  function closeCustomModal() {
+  function closeCustomModal(force) {
+    const isHoursClosed = !!(window.FujimiHours && window.FujimiHours.isClosedActive && window.FujimiHours.isClosedActive());
+    if (profileModalLocked && !force && !isHoursClosed) return;
+    if (isHoursClosed || force) profileModalLocked = false;
     const modal = document.getElementById('customModal');
     if (modal) modal.classList.remove('open');
     syncPrintBodyClasses();
@@ -1137,6 +1360,17 @@
       window.FujimiAudio.unlockOnFirstGesture();
       window.FujimiAudio.playSceneBgm('lobby');
     }
+
+    // 初回アクセス時（未登録）は、OPムービー終了後に学年・組・実習生名登録画面を自動表示！
+    const isClosed = !!(window.FujimiHours && window.FujimiHours.isClosedActive && window.FujimiHours.isClosedActive());
+    if (!isClosed && !hasCompleteProfile()) {
+      setTimeout(function () {
+        const stillClosed = !!(window.FujimiHours && window.FujimiHours.isClosedActive && window.FujimiHours.isClosedActive());
+        if (!stillClosed && !hasCompleteProfile()) {
+          openProfileModal({ required: true });
+        }
+      }, 260);
+    }
   }
 
   let initialized = false;
@@ -1199,6 +1433,10 @@
     addCoins: addCoins,
     recordDeptStat: recordDeptStat,
     logActivity: logActivity,
+    getSummaryStats: getSummaryStats,
+    getInternTitle: getInternTitle,
+    hasCompleteProfile: hasCompleteProfile,
+    openProfileModal: openProfileModal,
     getPartnerCard: getPartnerCard,
     renderLobby: renderLobby,
     startIfDeferred: startIfDeferred,
@@ -1212,6 +1450,7 @@
     enterRace: enterRace,
     enterKidney: enterKidney,
     enterCoag: enterCoag,
+    enterDojo: enterDojo,
     enterClinic: enterClinic
   };
 
@@ -1227,6 +1466,9 @@
   window.applySaveCode = applySaveCode;
   window.updateInternName = updateInternName;
   window.updateInternClass = updateInternClass;
+  window.openProfileModal = openProfileModal;
+  window.submitProfileForm = submitProfileForm;
+  window.sendReportManually = sendReportManually;
   window.confirmResetProgress = confirmResetProgress;
   window.doResetProgress = doResetProgress;
   window.closeCustomModal = closeCustomModal;

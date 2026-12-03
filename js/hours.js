@@ -9,6 +9,7 @@
 (function () {
   'use strict';
 
+  const HOURS_RESTRICTION_ENABLED = false; // ★ 一時テスト解除中（確認後に true へ戻すと 6:00〜19:30 制限が再開します）
   const OPEN_MINUTES = 6 * 60;         // 06:00 JST（含む）
   const CLOSE_MINUTES = 19 * 60 + 30;  // 19:30 JST（19:30:00以降は時間外）
   const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -99,6 +100,7 @@
 
   function isOpenNow() {
     if (isClosedPreviewMode()) return false;
+    if (!HOURS_RESTRICTION_ENABLED) return true;
     if (timeSource === 'tamper') return false;
     return isEpochOpenJst(getCurrentEpochMs());
   }
@@ -303,6 +305,7 @@
   function renderClosedScreen(opts) {
     const o = opts || {};
     if (o.lastPlayTitle) lastSavedPlayTitle = o.lastPlayTitle;
+    const wasAlreadyClosed = closedActive;
     closedActive = true;
     pendingCloseAfterPlay = false;
 
@@ -314,6 +317,9 @@
     }
 
     const isPreview = isClosedPreviewMode();
+    if (!isPreview && !wasAlreadyClosed && window.FujimiReport && window.FujimiReport.sendNow) {
+      window.FujimiReport.sendNow('closing_1930', { force: true, lastTitle: lastSavedPlayTitle || '営業終了（19:30）' });
+    }
     const p = getJstParts(getCurrentEpochMs());
     const displayClock = isPreview ? '20:00' : p.hhmm;
     let screen = document.getElementById('hoursClosedScreen');
@@ -327,8 +333,11 @@
       document.body.appendChild(screen);
     }
 
+    const reportSyncedNote = (!isPreview && window.FujimiReport && window.FujimiReport.isConfigured && window.FujimiReport.isConfigured())
+      ? '（本日の学習状況データも先生へ自動送信されました）'
+      : '';
     const savedBannerHtml = lastSavedPlayTitle
-      ? '<div class="hours-saved-banner">✨ さきほどの「<strong>' + esc(lastSavedPlayTitle) + '</strong>」のプレイ記録はしっかり保存されました！おつかれさまでした。</div>'
+      ? '<div class="hours-saved-banner">✨ さきほどの「<strong>' + esc(lastSavedPlayTitle) + '</strong>」のプレイ記録はしっかり保存されました！おつかれさまでした。' + reportSyncedNote + '</div>'
       : '';
     const tamperNoteHtml = (!isPreview && timeSource === 'tamper')
       ? '<div class="hours-tamper-note">⚠️ 端末の時刻とサーバー時刻の整合性を確認できませんでした。インターネットに接続した状態で「営業時間を再確認する」を押してください。</div>'
@@ -512,6 +521,7 @@
   window.FujimiHours = {
     init: init,
     syncTime: syncTime,
+    isRestrictionEnabled: function () { return HOURS_RESTRICTION_ENABLED; },
     isOpenNow: isOpenNow,
     isPastClosing: isPastClosing,
     isClosedActive: function () { return closedActive; },

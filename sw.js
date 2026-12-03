@@ -3,7 +3,7 @@
 // - 専用 CACHE_NAME（同一オリジンの免疫ゲームキャッシュと完全分離！）
 // - iPad Safari / Chrome オフライン対応 & Safari MP3 Range (206) 安全通過
 // ============================================================================
-const CACHE_NAME = 'fujimi-homeostasis-v24-20261203';
+const CACHE_NAME = 'fujimi-homeostasis-v28-20261203';
 
 const CORE_ASSETS = [
   './',
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   './js/gacha.js',
   './js/dojo.js',
   './js/clinic.js',
+  './js/report.js',
   './js/hours.js',
   './js/app.js',
   './assets/video/opening.mp4',
@@ -107,7 +108,7 @@ self.addEventListener('fetch', function (event) {
 
   if (isCodeOrDoc) {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(function (cache) { cache.put(req, clone); });
